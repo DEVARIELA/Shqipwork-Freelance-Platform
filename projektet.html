@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projektet - ShqipWork</title>
+  <style>
+    /* =================== Common =================== */
+    * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif;}
+    body { display:flex; min-height:100vh; background-color:#f5f5f5; color:#1a1a1a; transition: background 0.3s, color 0.3s;}
+
+    /* Sidebar */
+    .sidebar { width:250px; background:#1a1a1a; color:white; padding:20px; display:flex; flex-direction:column; }
+    .sidebar h2 { color:#e11d48; margin-bottom:30px; text-align:center; }
+    .sidebar a { color:white; text-decoration:none; margin:6px 0; padding:10px; border-radius:6px; cursor:pointer; transition:0.3s;}
+    .sidebar a:hover { background-color:#333; }
+    .logout { margin-top:auto; background:#e11d48; text-align:center; }
+
+    /* Main Content */
+    .main-content { flex:1; padding:20px; }
+    h1 { color:#1a1a1a; margin-bottom:20px; }
+
+    /* Search & Filter */
+    .controls { display:flex; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+    .controls input, .controls select { padding:8px; border-radius:6px; border:1px solid #ccc; width:200px; }
+
+    /* Projects Cards */
+    .projects-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:20px; }
+    .card { background:white; padding:15px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:0.3s; }
+    .card:hover { transform:translateY(-5px); box-shadow:0 8px 18px rgba(0,0,0,0.2); }
+    .card h3 { margin-bottom:10px; color:#e11d48; }
+    .card p { margin-bottom:8px; font-size:0.9em; }
+    .card button { background:#e11d48; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; transition:0.3s; }
+    .card button:hover { background:#c2183b; }
+
+    /* Dark Theme */
+    body.dark-theme { background:#121212; color:#f5f5f5; }
+    body.dark-theme input, body.dark-theme select { background:#1e1e1e; color:#f5f5f5; border:1px solid #333; }
+    body.dark-theme .card { background:#1e1e1e; color:#f5f5f5; }
+    body.dark-theme button { background:#e11d48; color:#fff; }
+    body.dark-theme .sidebar { background:#1a1a1a; }
+    body.dark-theme .sidebar a:hover { background-color:#333; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>ShqipWork</h2>
+    <a id="dashboardBtn">Dashboard</a>
+    <a id="profiliBtn">Profili</a>
+    <a id="projektetBtn">Projektet</a>
+    <a id="mesazhetBtn">Mesazhet</a>
+    <a id="settingsBtn">Settings</a>
+    <a class="logout" id="logoutBtn">Dil</a>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <h1>Projektet</h1>
+
+    <!-- Search & Filter -->
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Kërko projekt...">
+      <select id="statusFilter">
+        <option value="all">Të gjitha</option>
+        <option value="Aktiv">Aktiv</option>
+        <option value="Përfunduar">Përfunduar</option>
+        <option value="Në pritje">Në pritje</option>
+      </select>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="projects-grid" id="projectsGrid">
+      <!-- Cards do të gjenerohen me JS -->
+    </div>
+  </div>
+
+  <script>
+    // --------- Login kontroll ---------
+    if(localStorage.getItem("loggedIn") !== "true") window.location.href="loginregister.html";
+
+    // --------- Sidebar Navigation ---------
+    const navMap = {
+      dashboardBtn:"dashboard.html",
+      profiliBtn:"profili.html",
+      projektetBtn:"projektet.html",
+      mesazhetBtn:"mesazhet.html",
+      settingsBtn:"settings.html"
+    };
+    for(const id in navMap){
+      document.getElementById(id).addEventListener("click",()=>{ window.location.href=navMap[id]; });
+    }
+    document.getElementById("logoutBtn").addEventListener("click",()=>{
+      localStorage.setItem("loggedIn","false");
+      window.location.href="loginregister.html";
+    });
+
+    // --------- Dark Mode ---------
+    const body = document.body;
+    if(localStorage.getItem("theme")==="dark") body.classList.add("dark-theme");
+
+    // --------- Sample Projects Data ---------
+    let projects = JSON.parse(localStorage.getItem("projects")) || [
+      {name:"Website ShqipWork", status:"Aktiv", desc:"Krijimi i platformës", start:"01/12/2025", end:"TBD"},
+      {name:"Marketing Campaign", status:"Në pritje", desc:"Reklama për rrjetet sociale", start:"10/12/2025", end:"TBD"},
+      {name:"App Mobile", status:"Përfunduar", desc:"App për përdoruesit", start:"01/11/2025", end:"15/12/2025"}
+    ];
+
+    const projectsGrid = document.getElementById("projectsGrid");
+
+    function renderProjects(filter="all", search="") {
+      projectsGrid.innerHTML = "";
+      projects.filter(p=>{
+        return (filter==="all" || p.status===filter) && p.name.toLowerCase().includes(search.toLowerCase());
+      }).forEach(p=>{
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.innerHTML = `
+          <h3>${p.name}</h3>
+          <p><strong>Status:</strong> ${p.status}</p>
+          <p><strong>Start:</strong> ${p.start} | <strong>End:</strong> ${p.end}</p>
+          <p>${p.desc}</p>
+          <button onclick="viewProject('${p.name}')">Shiko Detajet</button>
+        `;
+        projectsGrid.appendChild(card);
+      });
+    }
+
+    function viewProject(name){
+      alert("Detajet për projektin: " + name);
+      // Këtu mund të shtosh modal me info të plota të projektit
+    }
+
+    // --------- Filters & Search ---------
+    document.getElementById("statusFilter").addEventListener("change", ()=>{
+      renderProjects(document.getElementById("statusFilter").value, document.getElementById("searchInput").value);
+    });
+    document.getElementById("searchInput").addEventListener("input", ()=>{
+      renderProjects(document.getElementById("statusFilter").value, document.getElementById("searchInput").value);
+    });
+
+    // Render fillestar
+    renderProjects();
+
+    // Ruaj projects në localStorage
+    localStorage.setItem("projects", JSON.stringify(projects));
+  </script>
+
+</body>
+</html>
+

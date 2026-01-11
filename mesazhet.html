@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mesazhet - ShqipWork</title>
+  <style>
+    /* =================== Common =================== */
+    * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif;}
+    body { display:flex; min-height:100vh; background-color:#f5f5f5; color:#1a1a1a; transition: background 0.3s, color 0.3s;}
+
+    /* Sidebar */
+    .sidebar { width:250px; background:#1a1a1a; color:white; padding:20px; display:flex; flex-direction:column; }
+    .sidebar h2 { color:#e11d48; margin-bottom:30px; text-align:center; }
+    .sidebar a { color:white; text-decoration:none; margin:6px 0; padding:10px; border-radius:6px; cursor:pointer; transition:0.3s;}
+    .sidebar a:hover { background-color:#333; }
+    .logout { margin-top:auto; background:#e11d48; text-align:center; }
+
+    /* Main Content */
+    .main-content { flex:1; padding:20px; }
+    h1 { color:#1a1a1a; margin-bottom:20px; }
+
+    /* Search */
+    .controls { margin-bottom:20px; }
+    .controls input { padding:8px; border-radius:6px; border:1px solid #ccc; width:250px; }
+
+    /* Messages Cards */
+    .messages-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:20px; }
+    .card { background:white; padding:15px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:0.3s; }
+    .card:hover { transform:translateY(-5px); box-shadow:0 8px 18px rgba(0,0,0,0.2); }
+    .card h3 { margin-bottom:8px; color:#e11d48; }
+    .card p { margin-bottom:6px; font-size:0.9em; }
+    .card button { background:#e11d48; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; transition:0.3s; }
+    .card button:hover { background:#c2183b; }
+
+    /* Dark Theme */
+    body.dark-theme { background:#121212; color:#f5f5f5; }
+    body.dark-theme input { background:#1e1e1e; color:#f5f5f5; border:1px solid #333; }
+    body.dark-theme .card { background:#1e1e1e; color:#f5f5f5; }
+    body.dark-theme button { background:#e11d48; color:#fff; }
+    body.dark-theme .sidebar { background:#1a1a1a; }
+    body.dark-theme .sidebar a:hover { background-color:#333; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>ShqipWork</h2>
+    <a id="dashboardBtn">Dashboard</a>
+    <a id="profiliBtn">Profili</a>
+    <a id="projektetBtn">Projektet</a>
+    <a id="mesazhetBtn">Mesazhet</a>
+    <a id="settingsBtn">Settings</a>
+    <a class="logout" id="logoutBtn">Dil</a>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <h1>Mesazhet</h1>
+
+    <!-- Search -->
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Kërko mesazh...">
+    </div>
+
+    <!-- Messages Grid -->
+    <div class="messages-grid" id="messagesGrid">
+      <!-- Cards do të gjenerohen me JS -->
+    </div>
+  </div>
+
+  <script>
+    // --------- Login kontroll ---------
+    if(localStorage.getItem("loggedIn") !== "true") window.location.href="loginregister.html";
+
+    // --------- Sidebar Navigation ---------
+    const navMap = {
+      dashboardBtn:"dashboard.html",
+      profiliBtn:"profili.html",
+      projektetBtn:"projektet.html",
+      mesazhetBtn:"mesazhet.html",
+      settingsBtn:"settings.html"
+    };
+    for(const id in navMap){
+      document.getElementById(id).addEventListener("click",()=>{ window.location.href=navMap[id]; });
+    }
+    document.getElementById("logoutBtn").addEventListener("click",()=>{
+      localStorage.setItem("loggedIn","false");
+      window.location.href="loginregister.html";
+    });
+
+    // --------- Dark Mode ---------
+    const body = document.body;
+    if(localStorage.getItem("theme")==="dark") body.classList.add("dark-theme");
+
+    // --------- Sample Messages Data ---------
+    let messages = JSON.parse(localStorage.getItem("messages")) || [
+      {from:"Ervin", subject:"Përshëndetje", content:"Si je? A do vazhdojmë projektin?", date:"18/12/2025"},
+      {from:"Ana", subject:"Kërkesë Informacioni", content:"Mund të më dërgoni detajet e projektit?", date:"19/12/2025"},
+      {from:"Mark", subject:"Raport Mujor", content:"Raporti për muajin dhjetor është gati.", date:"20/12/2025"}
+    ];
+
+    const messagesGrid = document.getElementById("messagesGrid");
+
+    function renderMessages(search="") {
+      messagesGrid.innerHTML = "";
+      messages.filter(m=>{
+        return m.from.toLowerCase().includes(search.toLowerCase()) || m.subject.toLowerCase().includes(search.toLowerCase());
+      }).forEach(m=>{
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.innerHTML = `
+          <h3>${m.from}</h3>
+          <p><strong>Subjekti:</strong> ${m.subject}</p>
+          <p>${m.content}</p>
+          <p><em>${m.date}</em></p>
+          <button onclick="viewMessage('${m.from}','${m.subject}','${m.content}','${m.date}')">Shiko Mesazhin</button>
+        `;
+        messagesGrid.appendChild(card);
+      });
+    }
+
+    function viewMessage(from, subject, content, date){
+      alert(`Mesazhi nga: ${from}\nSubjekti: ${subject}\nData: ${date}\n\n${content}`);
+      // Këtu mund të shtosh modal me info të plota
+    }
+
+    // --------- Search ---------
+    document.getElementById("searchInput").addEventListener("input", ()=>{
+      renderMessages(document.getElementById("searchInput").value);
+    });
+
+    // Render fillestar
+    renderMessages();
+
+    // Ruaj mesazhet në localStorage
+    localStorage.setItem("messages", JSON.stringify(messages));
+
+  </script>
+
+</body>
+</html>

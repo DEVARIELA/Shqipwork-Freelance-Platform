@@ -13,6 +13,18 @@
       --gray: #e5e5e5;
     }
 
+    /* RREGULLIMI PËR SCROLL-IN NË MOBILE */
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 130px; /* Parandalon që navbari sticky t'u presë kokën seksioneve në telefon */
+    }
+
+    @media (min-width: 769px) {
+      html {
+        scroll-padding-top: 80px; /* Për laptopë, meqë navbari është më i hollë */
+      }
+    }
+
     * {margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif;}
     body {background: var(--white); color: var(--black); line-height: 1.6;}
 
@@ -26,20 +38,20 @@
     nav a:hover::after {width: 100%;}
     .auth-buttons {display: flex; gap: 0.8rem;}
     .btn {padding: 0.45rem 1.1rem; border-radius: 6px; text-decoration: none; font-weight: 600; transition: all 0.25s ease;}
-    .btn.primary {background: var(--red); color: var(--white);}
+    .btn.primary {background: var(--red); color: var(--white); border: 1px solid var(--white);}
     .btn.primary:hover {opacity: 0.9;}
-    .btn.ghost {color: var(--black); border: 1px solid var(--gray);}
+    .btn.ghost {color: var(--black); border: 1px solid var(--black); background: rgba(255, 255, 255, 0.2);}
 
     /* HERO */
-    .hero {position: relative; min-height: 85vh; display: flex; align-items: center; justify-content: space-between; padding: 0 2.5rem; background: url('assets/images/collage-bg.jpg') center/cover no-repeat;}
+    .hero {position: relative; min-height: 85vh; display: flex; align-items: center; justify-content: space-between; padding: 2rem 2.5rem; background: url('assets/images/collage-bg.jpg') center/cover no-repeat;}
     .hero-overlay {position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.75) 45%, rgba(0,0,0,0.4) 100%);}
-    .hero-content {position: relative; max-width: 50%; color: black;}
-    .hero h1 {font-size: 4rem; margin-bottom: 1rem;}
+    .hero-content {position: relative; max-width: 50%; color: black; z-index: 5;}
+    .hero h1 {font-size: 4rem; margin-bottom: 1rem; line-height: 1.2;}
     .hero p {font-size: 1.15rem; color: #0a0000;}
 
     /* CUBE */
     .cube-wrapper {position: relative; display: flex; justify-content: center; align-items: center; width: 400px; height: 400px;}
-    .cube-container {perspective: 1200px; width: 200px; height: 200px; z-index: 2;}
+    .cube-container {perspective: 1200px; width: 200px; height: 200px; z-index: 2; margin: auto;}
     .cube {width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: smoothOrbit 15s infinite ease-in-out; transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);}
     .cube-container:hover .cube {animation-play-state: paused; transform: scale(1.1) rotateX(-10deg) rotateY(10deg);}
     .face {position: absolute; width: 200px; height: 200px; background-size: cover; background-position: center; border: 2px solid rgba(255,255,255,0.5); box-shadow: inset 0 0 40px rgba(0,0,0,0.2); border-radius: 10px; backface-visibility: visible;}
@@ -55,7 +67,9 @@
 
     /* SECTIONS */
     .section {padding: 4.5rem 2.5rem; max-width: 1200px; margin: auto;}
-    .section.light {background: #f5efef;}
+    .section.light {background: #f5efef; max-width: 100%;}
+    .section-inner {max-width: 1200px; margin: auto;} 
+    
     .section h2 {font-size: 2.1rem; margin-bottom: 1.2rem; color: var(--black);}
     .section-text {max-width: 750px; font-size: 1.05rem; color: #333;}
     .categories {display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 2rem;}
@@ -65,22 +79,97 @@
     footer {background: var(--black); color: #ccc; padding: 2rem 2.5rem; text-align: center; margin-top: 4rem;}
     footer p {font-size: 0.9rem;}
 
-    /* Floating chatbot */
-    #chatbot {position: fixed; width: 60px; height: 60px; background: url('logoshqipwork2.png') no-repeat center/cover; border-radius: 50%; pointer-events: none; z-index: 9999; transition: transform 0.1s ease;}
+    /* Floating chatbot - Fshihet në mobile që mos të bllokojë klikimet me gisht */
+    #chatbot {position: fixed; width: 60px; height: 60px; background: url('logoshqipwork2.png') no-repeat center/cover; border-radius: 50%; pointer-events: none; z-index: 9999; display: none; transition: transform 0.1s ease;}
 
+    /* --- RESPONSIVENESS (MOBILAT) --- */
     @media (max-width: 768px) {
-      .hero {flex-direction: column;}
-      .hero-content {max-width: 100%; text-align: center; margin-bottom: 2rem;}
-      .cube-container {margin: auto;}
-      .hero h1 {font-size: 2.5rem;}
-      .navbar {flex-wrap: wrap; gap: 1rem;}
-      nav {width: 100%; text-align: center;}
+      .navbar {
+        flex-direction: column;
+        padding: 1rem;
+        gap: 0.8rem;
+        text-align: center;
+      }
+      
+      nav {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        margin: 0.3rem 0;
+      }
+      
+      nav a {
+        margin: 0 0.5rem;
+        font-size: 0.95rem;
+      }
+      
+      .auth-buttons {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .btn {
+        padding: 0.4rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .hero {
+        flex-direction: column;
+        padding: 3rem 1.5rem;
+        text-align: center;
+        justify-content: center;
+        gap: 3rem;
+      }
+      
+      .hero-overlay {
+        background: rgba(255, 255, 255, 0.85); /* Lexueshmëri më e mirë e tekstit në mobile */
+      }
+      
+      .hero-content {
+        max-width: 100%;
+        margin-bottom: 0;
+      }
+      
+      .hero h1 {
+        font-size: 2.3rem;
+      }
+      
+      .hero p {
+        font-size: 1rem;
+      }
+
+      .section {
+        padding: 3rem 1.5rem;
+      }
+      
+      .section h2 {
+        font-size: 1.75rem;
+        text-align: center;
+      }
+      
+      .section-text {
+        text-align: center;
+        margin: auto;
+      }
+      
+      .categories {
+        grid-template-columns: 1fr; /* Kartat marrin rresht më vete në telefon */
+      }
+      
+      .card {
+        text-align: center;
+      }
+    }
+    
+    /* Aktivizo chatbot vetëm në ekranet që kanë mouse (PC / Laptop) */
+    @media (pointer: fine) {
+      #chatbot { display: block; }
     }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
   <header class="navbar">
     <div class="logo">
       <img src="logoshqipwork1.jpeg" alt="Shqiponja" class="logo-icon" />
@@ -97,7 +186,6 @@
     </div>
   </header>
 
-  <!-- HERO SECTION -->
   <section id="home" class="hero">
     <div class="hero-overlay"></div>
     <div class="hero-content">
@@ -120,7 +208,6 @@
     </div>
   </section>
 
-  <!-- SECTIONS -->
   <section id="about" class="section">
     <h2>Rreth ShqipWork</h2>
     <p class="section-text">
@@ -131,31 +218,34 @@
   </section>
 
   <section id="services" class="section light">
-    <h2>Shërbimet Tona</h2>
-    <div class="categories">
-      <div class="card">💻 IT & Teknologji</div>
-      <div class="card">🎨 Dizajn & Media</div>
-      <div class="card">🛠️ Shërbime Teknike</div>
-      <div class="card">🧠 Konsulencë</div>
-      <div class="card">✍️ Shkrim & Përkthim</div>
+    <div class="section-inner">
+      <h2>Shërbimet Tona</h2>
+      <div class="categories">
+        <div class="card">💻 IT & Teknologji</div>
+        <div class="card">🎨 Dizajn & Media</div>
+        <div class="card">🛠️ Shërbime Teknike</div>
+        <div class="card">🧠 Konsulencë</div>
+        <div class="card">✍️ Shkrim & Përkthim</div>
+      </div>
     </div>
   </section>
 
-  <!-- CHATBOT -->
   <div id="chatbot"></div>
 
-  <!-- FOOTER -->
   <footer>
     <p>© 2026 ShqipWork. Të gjitha të drejtat e rezervuara.</p>
   </footer>
 
 <script>
   const chatbot = document.getElementById('chatbot');
-  document.addEventListener('mousemove', (e) => {
-    const x = e.clientX - chatbot.offsetWidth / 2;
-    const y = e.clientY - chatbot.offsetHeight / 2;
-    chatbot.style.transform = `translate(${x}px, ${y}px)`;
-  });
+  // Ekzekutohet lëvizja vetëm nëse pajisja përdor cursor (jo gisht në telefon)
+  if (matchMedia('(pointer: fine)').matches) {
+    document.addEventListener('mousemove', (e) => {
+      const x = e.clientX - chatbot.offsetWidth / 2;
+      const y = e.clientY - chatbot.offsetHeight / 2;
+      chatbot.style.transform = `translate(${x}px, ${y}px)`;
+    });
+  }
 </script>
 
 </body>
